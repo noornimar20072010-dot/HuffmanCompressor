@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Huffman Compressor — Lossless Prefix-Code Compression Studio</title>
+  <meta name="description" content="Modern interactive frontend for the Java Huffman Compressor engine. Lossless UTF-8 text compression, .huff binary decoding, live Huffman tree visualization, and session analytics.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M16 7L9 17M16 7l7 10M9 17l-3 7M9 17l4 7M23 17l-4 7M23 17l3 7' stroke='url(%23g)' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='2.5' fill='%2306b6d4'/%3E%3Ccircle cx='9' cy='17' r='2.2' fill='%238b5cf6'/%3E%3Ccircle cx='23' cy='17' r='2.2' fill='%238b5cf6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Skip Link -->
+  <a class="skip-link" href="#compress">Skip to Compression Workspace</a>
+
+  <!-- Sticky Navigation Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="Huffman Compressor Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 6L9 16M16 6l7 10M9 16l-3.5 8M9 16l3.5 8M23 16l-3.5 8M23 16l3.5 8" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="6" r="2.6" fill="#06b6d4"/>
+            <circle cx="9" cy="16" r="2.3" fill="#8b5cf6"/>
+            <circle cx="23" cy="16" r="2.3" fill="#6366f1"/>
+            <circle cx="5.5" cy="24" r="1.9" fill="#06b6d4"/>
+            <circle cx="12.5" cy="24" r="1.9" fill="#8b5cf6"/>
+            <circle cx="19.5" cy="24" r="1.9" fill="#6366f1"/>
+            <circle cx="26.5" cy="24" r="1.9" fill="#06b6d4"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b5cf6"/>
+                <stop offset="0.5" stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Huffman Compressor</span>
+          <span class="brand-sub">Lossless Studio</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-section="home">Home</a>
+        <a href="#compress" class="nav-link" data-section="compress">Compress</a>
+        <a href="#decompress" class="nav-link" data-section="decompress">Decompress</a>
+        <a href="#analytics" class="nav-link" data-section="analytics">Analytics</a>
+        <a href="#how-it-works" class="nav-link" data-section="how-it-works">How It Works</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="engine-badge" id="engine-status-badge" title="Java HuffmanService backend status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="engine-badge-text">Connecting...</span>
+        </div>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light mode" title="Toggle theme (Dark / Light)">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-link" data-section="home">Home / Workspace</a>
+        <a href="#compress" class="mobile-nav-link" data-section="compress">Compress</a>
+        <a href="#decompress" class="mobile-nav-link" data-section="decompress">Decompress</a>
+        <a href="#analytics" class="mobile-nav-link" data-section="analytics">Analytics</a>
+        <a href="#how-it-works" class="mobile-nav-link" data-section="how-it-works">How It Works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         HERO SECTION
+         ========================================================= -->
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-pill">
+            <span class="pill-spark" aria-hidden="true"></span>
+            <span>Powered by Java <code>HuffmanService</code> &amp; Dual-Mode <code>.huff</code> Engine</span>
+          </div>
+
+          <h1 class="hero-title">
+            Compress Smarter.<br>
+            <span class="gradient-text">Store Better.</span>
+          </h1>
+
+          <p class="hero-description">
+            Huffman Coding achieves optimal lossless text compression by assigning shorter variable-length
+            binary prefix codes to frequent characters and longer codes to rare ones—automatically falling
+            back to Stored Mode so small files never bloat.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#compress" class="btn btn-primary btn-lg" id="hero-start-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Start Compressing</span>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary btn-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="10 8 16 12 10 16 10 8"/>
+              </svg>
+              <span>Explore How It Works</span>
+            </a>
+          </div>
+
+          <div class="hero-highlights" aria-label="Key capabilities">
+            <div class="highlight-chip">
+              <span class="chip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <strong>Lossless Compression</strong>
+                <span>Byte-for-byte verified round-trip</span>
+              </div>
+            </div>
+            <div class="highlight-chip">
+              <span class="chip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+              <div>
+                <strong>Efficient Encoding</strong>
+                <span>Varint header + prefix-free bits</span>
+              </div>
+            </div>
+            <div class="highlight-chip">
+              <span class="chip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <div>
+                <strong>Fast Processing</strong>
+                <span>Native O(n + k log k) Java engine</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Data Compression Visualizer Card -->
+        <div class="hero-visual">
+          <div class="glass-card visual-stage" aria-label="Animated Huffman encoding preview">
+            <div class="stage-header">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="stage-title">huffman-pipeline.stream</span>
+              <span class="stage-tag">PREFIX-FREE</span>
+            </div>
+
+            <div class="stage-body">
+              <div class="pipeline-row">
+                <span class="pipeline-label">Raw UTF-8 Stream (8 bits/char)</span>
+                <div class="token-stream" id="hero-token-stream">
+                  <span class="char-token hot">e</span>
+                  <span class="char-token">t</span>
+                  <span class="char-token hot">a</span>
+                  <span class="char-token hot">e</span>
+                  <span class="char-token">n</span>
+                  <span class="char-token hot">e</span>
+                  <span class="char-token cool">z</span>
+                  <span class="char-token hot">a</span>
+                </div>
+              </div>
+
+              <div class="pipeline-connector" aria-hidden="true">
+                <div class="pulse-line"></div>
+                <span class="connector-pill">Min-Heap Tree Collapse</span>
+                <div class="pulse-line"></div>
+              </div>
+
+              <div class="mini-tree-box" aria-hidden="true">
+                <svg viewBox="0 0 340 138" class="hero-tree-svg">
+                  <defs>
+                    <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.8"/>
+                      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.85"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Edges -->
+                  <path d="M170 22 L100 66" class="hero-edge"/>
+                  <path d="M170 22 L240 66" class="hero-edge"/>
+                  <path d="M100 66 L58 112" class="hero-edge"/>
+                  <path d="M100 66 L142 112" class="hero-edge"/>
+                  <path d="M240 66 L198 112" class="hero-edge"/>
+                  <path d="M240 66 L282 112" class="hero-edge"/>
+                  <!-- Edge bits -->
+                  <text x="125" y="42" class="hero-bit">0</text>
+                  <text x="210" y="42" class="hero-bit">1</text>
+                  <text x="69" y="88" class="hero-bit">0</text>
+                  <text x="125" y="88" class="hero-bit">1</text>
+                  <text x="208" y="88" class="hero-bit">0</text>
+                  <text x="266" y="88" class="hero-bit">1</text>
+                  <!-- Nodes -->
+                  <circle cx="170" cy="22" r="14" class="hero-node-internal"/>
+                  <text x="170" y="26" class="hero-node-text">8</text>
+                  <circle cx="100" cy="66" r="13" class="hero-node-internal"/>
+                  <text x="100" y="70" class="hero-node-text">5</text>
+                  <circle cx="240" cy="66" r="13" class="hero-node-internal"/>
+                  <text x="240" y="70" class="hero-node-text">3</text>
+                  <circle cx="58" cy="112" r="14" class="hero-node-leaf active"/>
+                  <text x="58" y="116" class="hero-node-text">'e'</text>
+                  <circle cx="142" cy="112" r="14" class="hero-node-leaf"/>
+                  <text x="142" y="116" class="hero-node-text">'a'</text>
+                  <circle cx="198" cy="112" r="14" class="hero-node-leaf"/>
+                  <text x="198" y="116" class="hero-node-text">'t'</text>
+                  <circle cx="282" cy="112" r="14" class="hero-node-leaf"/>
+                  <text x="282" y="116" class="hero-node-text">'z'</text>
+                </svg>
+              </div>
+
+              <div class="pipeline-row">
+                <div class="pipeline-split-head">
+                  <span class="pipeline-label">Packed Bitstream Output</span>
+                  <span class="saving-badge" id="hero-saving-badge">~43% typical prose savings</span>
+                </div>
+                <div class="bitstream-bar" id="hero-bitstream">
+                  <span class="bit-group">00</span>
+                  <span class="bit-group">10</span>
+                  <span class="bit-group">01</span>
+                  <span class="bit-group">00</span>
+                  <span class="bit-group">110</span>
+                  <span class="bit-group">00</span>
+                  <span class="bit-group">111</span>
+                  <span class="bit-group">01</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         COMPRESSION WORKSPACE + RESULTS DASHBOARD
+         ========================================================= -->
+    <section id="compress" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Compression Workspace</span>
+            <h2 class="section-title">Compress Text &amp; Files to <code>.huff</code></h2>
+            <p class="section-subtitle">
+              Upload any UTF-8 text file or enter text directly. Processed in real time by the Java
+              <code>HuffmanService</code> engine with automatic Huffman / Stored mode selection and round-trip verification.
+            </p>
+          </div>
+          <div class="samples-bar" id="samples-bar" aria-label="Repository sample files">
+            <span class="samples-label">Try repo samples:</span>
+            <div class="samples-buttons" id="samples-buttons">
+              <button type="button" class="sample-pill" data-sample="input.txt">input.txt</button>
+              <button type="button" class="sample-pill" data-sample="natural_input.txt">natural_input.txt</button>
+              <button type="button" class="sample-pill" data-sample="big_input.txt">big_input.txt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-card glass-card">
+          <!-- Input Mode Tabs -->
+          <div class="workspace-toolbar">
+            <div class="segmented-tabs" role="tablist" aria-label="Compression input mode">
+              <button type="button" class="seg-tab active" role="tab" aria-selected="true" id="tab-file-mode" data-mode="file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Upload File</span>
+              </button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" id="tab-text-mode" data-mode="text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg>
+                <span>Direct Text Input</span>
+              </button>
+            </div>
+
+            <div class="format-note">
+              <span class="format-badge">Supported: UTF-8 Text (<code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code>, <code>.log</code>, source)</span>
+            </div>
+          </div>
+
+          <!-- File Upload Panel -->
+          <div id="panel-file-mode" class="input-panel">
+            <div class="dropzone" id="compress-dropzone" tabindex="0" role="button" aria-label="Drop a UTF-8 text file here or click to browse">
+              <input type="file" id="compress-file-input" class="sr-only" accept=".txt,.md,.csv,.json,.log,.xml,.html,.css,.js,.java,.py,.c,.cpp,.h,.yaml,.yml,.ini,.conf,text/*">
+              <div class="dropzone-visual" aria-hidden="true">
+                <div class="dropzone-ring"></div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <h3 class="dropzone-title">Drag &amp; drop a UTF-8 text file here</h3>
+              <p class="dropzone-hint">or browse from your computer (max 16 MB)</p>
+              <div class="dropzone-actions">
+                <button type="button" class="btn btn-secondary" id="compress-browse-btn">Browse Files</button>
+              </div>
+            </div>
+
+            <!-- Selected File Details Card -->
+            <div class="selected-file-card" id="compress-file-card" hidden>
+              <div class="file-card-main">
+                <div class="file-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </div>
+                <div class="file-meta">
+                  <div class="file-name-row">
+                    <strong id="compress-file-name">input.txt</strong>
+                    <span class="file-tag" id="compress-file-type">text/plain</span>
+                  </div>
+                  <div class="file-stats-row">
+                    <span id="compress-file-size">0 bytes</span>
+                    <span class="dot-sep" aria-hidden="true">&bull;</span>
+                    <span id="compress-file-info">Ready to compress</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="compress-clear-file-btn" aria-label="Remove selected file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <span>Remove</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Text Input Panel -->
+          <div id="panel-text-mode" class="input-panel" hidden>
+            <div class="text-editor-wrap">
+              <div class="editor-topbar">
+                <label for="compress-text-input" class="editor-label">Source Text (UTF-8)</label>
+                <div class="editor-counters">
+                  <span id="text-char-count">0 chars</span>
+                  <span class="dot-sep" aria-hidden="true">&bull;</span>
+                  <span id="text-byte-count">0 bytes</span>
+                </div>
+              </div>
+              <textarea
+                id="compress-text-input"
+                class="code-textarea"
+                rows="8"
+                placeholder="Paste or type text here to compress using the Java Huffman engine..."
+                spellcheck="false"
+              ></textarea>
+              <div class="editor-filename-row">
+                <label for="compress-text-filename">Output base name:</label>
+                <input type="text" id="compress-text-filename" class="inline-input" value="custom_text.txt" maxlength="100" aria-label="Output base filename">
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="workspace-actions">
+            <div class="action-buttons-left">
+              <button type="button" class="btn btn-primary" id="compress-submit-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="btn-icon-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span class="btn-label">Compress</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="compress-reset-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Clear / Reset</span>
+              </button>
+            </div>
+            <div class="progress-status" id="compress-progress" hidden aria-live="polite">
+              <div class="progress-track"><div class="progress-fill indeterminate"></div></div>
+              <span>Running Huffman compression engine...</span>
+            </div>
+          </div>
+
+          <!-- Inline Feedback Banner -->
+          <div class="feedback-banner" id="compress-feedback" hidden role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- =========================================================
+             COMPRESSION RESULTS DASHBOARD
+             ========================================================= -->
+        <div id="results" class="results-dashboard" hidden>
+          <div class="results-header glass-card">
+            <div class="results-title-group">
+              <div class="results-badges">
+                <span class="badge badge-mode" id="res-mode-badge">Flag 1 · Huffman Mode</span>
+                <span class="badge badge-verified" id="res-verified-badge">Round-Trip Verified</span>
+              </div>
+              <h3 class="results-heading">
+                Compression Results for <code id="res-filename">input.txt</code>
+              </h3>
+              <p class="results-subheading" id="res-summary-note">
+                Optimal prefix codes generated and verified byte-for-byte.
+              </p>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" class="btn btn-primary" id="download-huff-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Compressed File</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="send-to-decompress-btn" title="Load this generated .huff file directly into the Decompression Workspace">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>Test Decompress</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Original Size</span>
+              <strong class="kpi-value" id="res-original-size">0 B</strong>
+              <span class="kpi-meta" id="res-char-count">0 characters</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Compressed Size</span>
+              <strong class="kpi-value accent-cyan" id="res-compressed-size">0 B</strong>
+              <span class="kpi-meta" id="res-breakdown-meta">Header 0 B + Payload 0 B</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Space Saved</span>
+              <strong class="kpi-value accent-purple" id="res-space-saved">0.00%</strong>
+              <span class="kpi-meta" id="res-bytes-saved">0 bytes reduced</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Compression Ratio</span>
+              <strong class="kpi-value" id="res-ratio">0.0000</strong>
+              <span class="kpi-meta" id="res-time">Processed in 0.00 ms</span>
+            </article>
+          </div>
+
+          <!-- Visual Comparison Bars -->
+          <div class="comparison-card glass-card">
+            <div class="comparison-head">
+              <h4>Size &amp; Structure Comparison</h4>
+              <span class="comparison-legend">
+                <span class="legend-item"><i class="swatch swatch-orig"></i>Original UTF-8</span>
+                <span class="legend-item"><i class="swatch swatch-hdr"></i>Varint Header</span>
+                <span class="legend-item"><i class="swatch swatch-pay"></i>Packed Payload</span>
+              </span>
+            </div>
+
+            <div class="bar-compare-list">
+              <div class="bar-row">
+                <div class="bar-row-label">
+                  <span>Original File</span>
+                  <strong id="bar-orig-label">0 B (100%)</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-segment orig" id="bar-orig-fill" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-row-label">
+                  <span>Compressed <code>.huff</code></span>
+                  <strong id="bar-comp-label">0 B (0%)</strong>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-segment header" id="bar-hdr-fill" style="width: 0%" title="Header metadata"></div>
+                  <div class="bar-segment payload" id="bar-pay-fill" style="width: 0%" title="Compressed bitstream payload"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deep Inspection Tabs -->
+          <div class="inspector-card glass-card">
+            <div class="inspector-header">
+              <div class="segmented-tabs" role="tablist" aria-label="Compression visualization tabs">
+                <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-inspect="codes">Prefix Code Table</button>
+                <button type="button" class="seg-tab" role="tab" aria-selected="false" data-inspect="tree">Huffman Tree</button>
+                <button type="button" class="seg-tab" role="tab" aria-selected="false" data-inspect="chart">Frequency Chart</button>
+                <button type="button" class="seg-tab" role="tab" aria-selected="false" data-inspect="binary">Binary &amp; Bitstream</button>
+              </div>
+              <span class="unique-chars-pill" id="res-unique-pill">0 unique symbols</span>
+            </div>
+
+            <!-- Tab 1: Prefix Code Table -->
+            <div class="inspect-panel active" id="inspect-codes">
+              <div class="table-controls">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="search" id="code-table-search" placeholder="Filter character or binary code..." aria-label="Filter prefix code table">
+                </div>
+                <div class="sort-controls">
+                  <label for="code-table-sort">Sort by:</label>
+                  <select id="code-table-sort" class="select-input">
+                    <option value="freq-desc">Frequency (High &rarr; Low)</option>
+                    <option value="len-asc">Code Length (Short &rarr; Long)</option>
+                    <option value="char-asc">Character (A &rarr; Z)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Character</th>
+                      <th>Frequency</th>
+                      <th>Share</th>
+                      <th>Binary Prefix Code</th>
+                      <th>Bit Length</th>
+                    </tr>
+                  </thead>
+                  <tbody id="code-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 2: Huffman Tree -->
+            <div class="inspect-panel" id="inspect-tree" hidden>
+              <div class="tree-toolbar">
+                <div class="tree-legend">
+                  <span class="legend-item"><i class="node-dot internal"></i>Internal Sum Node</span>
+                  <span class="legend-item"><i class="node-dot leaf"></i>Character Leaf</span>
+                  <span class="legend-item"><code>0</code> Left &middot; <code>1</code> Right</span>
+                </div>
+                <div class="tree-zoom-controls">
+                  <button type="button" class="btn btn-ghost btn-sm" id="tree-zoom-out" aria-label="Zoom out tree">&minus;</button>
+                  <span class="zoom-readout" id="tree-zoom-readout">100%</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="tree-zoom-in" aria-label="Zoom in tree">+</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="tree-zoom-fit">Fit</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="tree-zoom-reset">Reset</button>
+                </div>
+              </div>
+              <div class="tree-viewport" id="tree-viewport">
+                <div id="tree-canvas-container" class="tree-canvas-container"></div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Frequency Chart -->
+            <div class="inspect-panel" id="inspect-chart" hidden>
+              <p class="panel-caption">Top 20 most frequent characters in the input stream</p>
+              <div id="frequency-chart-container" class="freq-chart-list"></div>
+            </div>
+
+            <!-- Tab 4: Binary & Bitstream -->
+            <div class="inspect-panel" id="inspect-binary" hidden>
+              <div class="binary-grid">
+                <div class="binary-box">
+                  <div class="binary-box-head">
+                    <strong>Encoded Huffman Bitstream Preview</strong>
+                    <span id="bitstream-total-label">0 total bits</span>
+                  </div>
+                  <pre class="mono-preview" id="bitstream-preview-box"></pre>
+                </div>
+                <div class="binary-box">
+                  <div class="binary-box-head">
+                    <strong><code>.huff</code> Binary Header &amp; Payload Hex (First 64 Bytes)</strong>
+                    <span id="hex-mode-label">Mode byte: 0x01</span>
+                  </div>
+                  <pre class="mono-preview" id="hex-preview-box"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DECOMPRESSION WORKSPACE
+         ========================================================= -->
+    <section id="decompress" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Decompression Workspace</span>
+            <h2 class="section-title">Restore Original Files from <code>.huff</code></h2>
+            <p class="section-subtitle">
+              Upload any <code>.huff</code> archive produced by this web studio, the Java Swing GUI, or the CLI.
+              Supports both Huffman Mode (Flag 1) and Stored Mode (Flag 0) with full corruption checking.
+            </p>
+          </div>
+        </div>
+
+        <div class="workspace-card glass-card">
+          <div class="dropzone dropzone-decomp" id="decompress-dropzone" tabindex="0" role="button" aria-label="Drop a .huff file here or click to browse">
+            <input type="file" id="decompress-file-input" class="sr-only" accept=".huff,application/octet-stream">
+            <div class="dropzone-visual" aria-hidden="true">
+              <div class="dropzone-ring"></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="21 8 21 21 3 21 3 8"/>
+                <rect x="1" y="3" width="22" height="5"/>
+                <line x1="10" y1="12" x2="14" y2="12"/>
+              </svg>
+            </div>
+            <h3 class="dropzone-title">Drag &amp; drop a <code>.huff</code> compressed file</h3>
+            <p class="dropzone-hint">Binary format with 1-byte mode flag &amp; varint frequency header</p>
+            <div class="dropzone-actions">
+              <button type="button" class="btn btn-secondary" id="decompress-browse-btn">Browse .huff File</button>
+              <button type="button" class="btn btn-ghost" id="decompress-load-last-btn" hidden>Load Last Compressed File</button>
+            </div>
+          </div>
+
+          <div class="selected-file-card" id="decompress-file-card" hidden>
+            <div class="file-card-main">
+              <div class="file-icon-box cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+              </div>
+              <div class="file-meta">
+                <div class="file-name-row">
+                  <strong id="decompress-file-name">archive.huff</strong>
+                  <span class="file-tag" id="decompress-file-flag">Binary .huff</span>
+                </div>
+                <div class="file-stats-row">
+                  <span id="decompress-file-size">0 bytes</span>
+                  <span class="dot-sep" aria-hidden="true">&bull;</span>
+                  <span id="decompress-file-info">Ready to decode</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="decompress-clear-file-btn" aria-label="Remove selected .huff file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>Remove</span>
+            </button>
+          </div>
+
+          <div class="workspace-actions">
+            <div class="action-buttons-left">
+              <button type="button" class="btn btn-primary" id="decompress-submit-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="btn-icon-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span class="btn-label">Decompress</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="decompress-reset-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div class="progress-status" id="decompress-progress" hidden aria-live="polite">
+              <div class="progress-track"><div class="progress-fill indeterminate"></div></div>
+              <span>Rebuilding Huffman tree &amp; decoding bitstream...</span>
+            </div>
+          </div>
+
+          <div class="feedback-banner" id="decompress-feedback" hidden role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Decompression Results Panel -->
+        <div id="decompress-results" class="decomp-results" hidden>
+          <div class="results-header glass-card">
+            <div class="results-title-group">
+              <div class="results-badges">
+                <span class="badge badge-mode" id="decomp-mode-badge">Flag 1 · Huffman Mode</span>
+                <span class="badge badge-verified">Decoded Cleanly</span>
+              </div>
+              <h3 class="results-heading">Restored Output: <code id="decomp-restored-filename">output_restored.txt</code></h3>
+              <p class="results-subheading" id="decomp-meta-line">0 B compressed &rarr; 0 B restored</p>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" class="btn btn-secondary" id="copy-restored-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy Text</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="download-restored-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Restored File</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Archive Size</span>
+              <strong class="kpi-value" id="decomp-archive-size">0 B</strong>
+              <span class="kpi-meta" id="decomp-header-meta">Header 0 B + Payload 0 B</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Restored Size</span>
+              <strong class="kpi-value accent-cyan" id="decomp-restored-size">0 B</strong>
+              <span class="kpi-meta" id="decomp-char-count">0 characters</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Unique Symbols</span>
+              <strong class="kpi-value accent-purple" id="decomp-unique-chars">0</strong>
+              <span class="kpi-meta">Reconstructed from header</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Decoding Time</span>
+              <strong class="kpi-value" id="decomp-time">0.00 ms</strong>
+              <span class="kpi-meta">Exact Java engine timing</span>
+            </article>
+          </div>
+
+          <div class="glass-card restored-viewer-card">
+            <div class="editor-topbar">
+              <span class="editor-label">Restored UTF-8 Text Output</span>
+              <span class="editor-counters" id="decomp-preview-note">Showing full restored output</span>
+            </div>
+            <pre class="restored-output-pre" id="decomp-output-preview"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ANALYTICS SECTION
+         ========================================================= -->
+    <section id="analytics" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Session Telemetry</span>
+            <h2 class="section-title">Compression Analytics &amp; History</h2>
+            <p class="section-subtitle">
+              Real metrics recorded from your actual compression and decompression runs in this browser session.
+              No synthetic or placeholder runs are ever fabricated.
+            </p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="analytics-clear-btn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Clear History</span>
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div class="glass-card empty-state" id="analytics-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>No Processing History Yet</h3>
+          <p>
+            Run a file or text compression in the workspace above to track real original vs. compressed sizes,
+            space savings, and execution speed over time.
+          </p>
+          <a href="#compress" class="btn btn-primary">Compress Your First File</a>
+        </div>
+
+        <!-- Populated Analytics Dashboard -->
+        <div id="analytics-content" hidden>
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Operations Run</span>
+              <strong class="kpi-value" id="an-total-runs">0</strong>
+              <span class="kpi-meta" id="an-ops-breakdown">0 compress · 0 decompress</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Total Original Data</span>
+              <strong class="kpi-value" id="an-total-orig">0 B</strong>
+              <span class="kpi-meta">Across compressed inputs</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Total Compressed Output</span>
+              <strong class="kpi-value accent-cyan" id="an-total-comp">0 B</strong>
+              <span class="kpi-meta" id="an-net-saved">0 B saved overall</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Average Space Saved</span>
+              <strong class="kpi-value accent-purple" id="an-avg-saved">0.00%</strong>
+              <span class="kpi-meta" id="an-best-saved">Best: —</span>
+            </article>
+          </div>
+
+          <div class="analytics-charts-grid">
+            <div class="glass-card chart-card">
+              <div class="chart-card-head">
+                <h4>Original vs. Compressed Size</h4>
+                <span class="comparison-legend">
+                  <span class="legend-item"><i class="swatch swatch-orig"></i>Original</span>
+                  <span class="legend-item"><i class="swatch swatch-pay"></i>Compressed</span>
+                </span>
+              </div>
+              <div id="analytics-size-chart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="chart-card-head">
+                <h4>Space Saved % by Run</h4>
+                <span class="chart-subtitle">Recent compression runs</span>
+              </div>
+              <div id="analytics-savings-chart" class="svg-chart-wrap"></div>
+            </div>
+          </div>
+
+          <div class="glass-card history-card">
+            <div class="chart-card-head">
+              <h4>File Processing History</h4>
+              <span class="chart-subtitle" id="an-history-count">0 records</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Operation</th>
+                    <th>File</th>
+                    <th>Mode</th>
+                    <th>Original</th>
+                    <th>Compressed</th>
+                    <th>Saved</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HOW HUFFMAN CODING WORKS (INTERACTIVE EDUCATIONAL MODULE)
+         ========================================================= -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Interactive Walkthrough</span>
+            <h2 class="section-title">How Huffman Coding Works</h2>
+            <p class="section-subtitle">
+              Step through the five stages of the algorithm on live text powered by the Java
+              <code>HuffmanService.analyze()</code> endpoint.
+            </p>
+          </div>
+        </div>
+
+        <div class="tutorial-shell glass-card">
+          <!-- Sample Input Bar -->
+          <div class="tutorial-controls-top">
+            <div class="tutorial-input-group">
+              <label for="tutorial-text-input">Explore text:</label>
+              <input type="text" id="tutorial-text-input" class="inline-input tutorial-input" value="ABRACADABRA" maxlength="64" placeholder="Enter short word or phrase...">
+              <button type="button" class="btn btn-secondary btn-sm" id="tutorial-analyze-btn">Visualize</button>
+            </div>
+            <div class="tutorial-presets">
+              <span>Presets:</span>
+              <button type="button" class="sample-pill active" data-preset="ABRACADABRA">ABRACADABRA</button>
+              <button type="button" class="sample-pill" data-preset="MISSISSIPPI">MISSISSIPPI</button>
+              <button type="button" class="sample-pill" data-preset="HUFFMAN CODING">HUFFMAN CODING</button>
+            </div>
+          </div>
+
+          <!-- 5-Step Progress Rail -->
+          <div class="steps-rail" role="tablist" aria-label="Huffman coding steps">
+            <button type="button" class="step-pill active" role="tab" aria-selected="true" data-step="0">
+              <span class="step-num">1</span>
+              <span class="step-name">Frequency Count</span>
+            </button>
+            <button type="button" class="step-pill" role="tab" aria-selected="false" data-step="1">
+              <span class="step-num">2</span>
+              <span class="step-name">Build Tree</span>
+            </button>
+            <button type="button" class="step-pill" role="tab" aria-selected="false" data-step="2">
+              <span class="step-num">3</span>
+              <span class="step-name">Assign Codes</span>
+            </button>
+            <button type="button" class="step-pill" role="tab" aria-selected="false" data-step="3">
+              <span class="step-num">4</span>
+              <span class="step-name">Encode Data</span>
+            </button>
+            <button type="button" class="step-pill" role="tab" aria-selected="false" data-step="4">
+              <span class="step-num">5</span>
+              <span class="step-name">Decode &amp; Restore</span>
+            </button>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="tutorial-stage">
+            <div class="tutorial-explanation">
+              <span class="step-badge" id="tut-step-badge">Step 1 of 5</span>
+              <h3 id="tut-step-title">Frequency Calculation</h3>
+              <p id="tut-step-desc"></p>
+              <div class="tut-complexity-box" id="tut-complexity-box"></div>
+
+              <div class="tutorial-playback">
+                <button type="button" class="btn btn-ghost btn-sm" id="tut-prev-btn">&larr; Previous</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="tut-play-btn">Auto-Play</button>
+                <button type="button" class="btn btn-primary btn-sm" id="tut-next-btn">Next &rarr;</button>
+              </div>
+            </div>
+
+            <div class="tutorial-canvas" id="tut-visual-stage" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>Huffman Compressor</strong>
+        <span>Java <code>HuffmanService</code> &amp; Web Studio &middot; Zero External Dependencies</span>
+      </div>
+      <div class="footer-links">
+        <a href="#compress">Compress</a>
+        <a href="#decompress">Decompress</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#how-it-works">Algorithm</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Confirmation Modal for Clearing History -->
+  <dialog class="modal-dialog glass-card" id="clear-history-modal" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">Clear Processing History?</h3>
+      <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close dialog">&times;</button>
+    </div>
+    <p class="modal-body">
+      This will remove all recorded compression and decompression analytics from this browser's local storage.
+      Your downloaded files are not affected.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="modal-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="modal-confirm-clear-btn">Clear History</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
