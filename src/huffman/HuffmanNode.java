@@ -4,9 +4,12 @@ package huffman;
  * Represents a node within the Huffman tree.
  * Can be a leaf node (containing a character) or an internal node (combining child frequencies).
  */
+
+// new comment added
+
 public class HuffmanNode implements Comparable<HuffmanNode> {
     public final int n;
-
+    public final int a;
     public final Character character; // null for internal routing nodes
     public final int frequency;
     public final HuffmanNode left;
