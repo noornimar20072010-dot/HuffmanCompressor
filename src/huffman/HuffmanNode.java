@@ -5,6 +5,7 @@ package huffman;
  * Can be a leaf node (containing a character) or an internal node (combining child frequencies).
  */
 public class HuffmanNode implements Comparable<HuffmanNode> {
+    public final int n;
 
     public final Character character; // null for internal routing nodes
     public final int frequency;
